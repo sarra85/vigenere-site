@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Chiffre de Vigenère - Analyse Cryptographique Avancée</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Outil d'analyse cryptographique avancé utilisant l'Indice de Coïncidence et l'analyse de fréquence">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="light-mode">
+  
+  <!-- Navigation Bar -->
+  <header class="navbar" role="banner">
+    <div class="container">
+      <div class="brand">
+        <h1>Analyse Cryptographique</h1>
+        <p class="tag">Indice de Coïncidence • Analyse de Fréquence • Récupération de Clé</p>
+      </div>
+      <nav class="nav-actions" role="navigation" aria-label="Navigation principale">
+        <button id="theme-toggle" class="btn small secondary" aria-pressed="false" title="Changer de thème">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-text">Mode Sombre</span>
+        </button>
+        <a class="btn small primary" href="{{ url_for('index') }}">
+          <span>🔐</span>
+          Retour au Chiffrement
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    
+    <!-- Analysis Tool Card -->
+    <section class="card analysis-main">
+      <div class="card-header">
+        <h2>📊 Cryptanalyse Automatisée</h2>
+        <p class="card-description">
+          Cet outil utilise des méthodes statistiques pour analyser un texte chiffré et suggérer des clés possibles.
+          L'analyse est basée sur l'Indice de Coïncidence et les distributions de fréquence des lettres.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="label" for="analysis-text">
+          <span>Texte Chiffré à Analyser</span>
+          <span class="char-count" id="analysis-char-count">0 / {{ max_chars }}</span>
+        </label>
+        <textarea
+          id="analysis-text"
+          placeholder="Collez le texte chiffré ici (minimum ~50 lettres requis pour une analyse fiable)..."
+          maxlength="{{ max_chars }}"
+          spellcheck="false"></textarea>
+        <div class="hint">💡 Les textes plus longs (200+ caractères) produisent des résultats plus précis</div>
+      </div>
+
+      <div class="options-group">
+        <label class="label" for="analysis-maxlen">
+          <span>Longueur Maximale de Clé à Tester</span>
+        </label>
+        <div class="slider-container">
+          <input
+            id="analysis-maxlen"
+            type="range"
+            min="2"
+            max="30"
+            value="16"
+            class="slider" />
+          <span class="slider-value" id="maxlen-value">16</span>
+        </div>
+        <div class="hint">⚙️ Des valeurs plus élevées augmentent le temps d'analyse mais peuvent trouver des clés plus longues</div>
+      </div>
+
+      <div class="buttons action-row">
+        <button id="btn-analyze" class="btn primary">
+          <span>🔍</span>
+          <span>Démarrer l'Analyse</span>
+        </button>
+        <button id="btn-copy-report" class="btn secondary">
+          <span>📋</span>
+          <span>Copier le Rapport</span>
+        </button>
+        <button id="btn-clear" class="btn secondary">
+          <span>🗑️</span>
+          <span>Tout Effacer</span>
+        </button>
+      </div>
+
+      <div id="analysis-status" class="status-message" role="status" aria-live="polite"></div>
+
+      <!-- Progress Bar -->
+      <div class="progress-container" id="progress-container" style="display: none;">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="progress-text" id="progress-text">Analyse en cours...</p>
+      </div>
+
+      <div class="output-section">
+        <h3>📄 Rapport d'Analyse Cryptographique</h3>
+        <pre id="analysis-output" class="output large-output" role="status">Le rapport d'analyse complet apparaîtra ici après traitement...</pre>
+
+        <div class="buttons download-row">
+          <button id="btn-download-report" class="btn small">
+            <span>💾</span>
+            <span>Télécharger le Rapport (.txt)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Information Cards -->
+    <div class="card-grid info-grid">
+      <article class="card info-card">
+        <h3>📈 Indice de Coïncidence</h3>
+        <p>
+          L'Indice de Coïncidence (IC) mesure la probabilité que deux lettres sélectionnées
+          au hasard dans un texte soient identiques. Pour un texte français, l'IC attendu est d'environ 0.0778.
+        </p>
+        <p class="hint">
+          <strong>Comment ça aide :</strong> En calculant l'IC pour différentes longueurs de clé, nous pouvons
+          identifier la longueur de clé la plus probable utilisée dans le chiffrement.
+        </p>
+      </article>
+
+      <article class="card info-card">
+        <h3>🔤 Analyse de Fréquence</h3>
+        <p>
+          Chaque langue a des fréquences de lettres caractéristiques. En analysant la distribution
+          de fréquence dans les colonnes du chiffre, nous pouvons déduire les caractères de clé les plus probables.
+        </p>
+        <p class="hint">
+          <strong>Méthode :</strong> L'outil compare les fréquences observées avec les distributions
+          de lettres françaises attendues en utilisant des statistiques du chi-carré.
+        </p>
+      </article>
+
+      <article class="card info-card">
+        <h3>🎯 Récupération de Clé</h3>
+        <p>
+          Une fois la longueur de clé déterminée, le chiffre peut être décomposé en chiffrements
+          César simples. Chaque position utilise l'analyse de fréquence pour trouver le décalage correct.
+        </p>
+        <p class="hint">
+          <strong>Résultat :</strong> L'outil fournit la clé récupérée et tente le déchiffrement,
+          montrant le texte en clair le plus probable.
+        </p>
+      </article>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>
+        &copy; 2024 Outil Professionnel Chiffre de Vigenère |
+        Analyse basée sur la méthodologie de l'Indice de Coïncidence
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // API Endpoint
+    const API_ANALYZE = "{{ url_for('api_analyze_ep') }}";
+
+    // Utility: POST JSON
+    async function postJson(url, data) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("Invalid server response: " + text);
+      }
+    }
+
+    // Character Counter
+    const analysisText = document.getElementById('analysis-text');
+    const charCount = document.getElementById('analysis-char-count');
+    
+    analysisText.addEventListener('input', () => {
+      const len = analysisText.value.length;
+      const max = analysisText.maxLength;
+      charCount.textContent = `${len} / ${max}`;
+      charCount.style.color = len > max * 0.9 ? 'var(--color-warning)' : '';
+    });
+
+    // Slider Value Display
+    const slider = document.getElementById('analysis-maxlen');
+    const sliderValue = document.getElementById('maxlen-value');
+    
+    slider.addEventListener('input', () => {
+      sliderValue.textContent = slider.value;
+    });
+
+    /* ============================================================================
+       ANALYSIS LOGIC
+       ============================================================================ */
+    document.getElementById('btn-analyze').addEventListener('click', async () => {
+      const text = analysisText.value;
+      const max_key_length = Number(slider.value) || 16;
+      const out = document.getElementById('analysis-output');
+      const statusEl = document.getElementById('analysis-status');
+      const analyzeBtn = document.getElementById('btn-analyze');
+      const progressContainer = document.getElementById('progress-container');
+      const progressFill = document.getElementById('progress-fill');
+      const progressText = document.getElementById('progress-text');
+
+      // Validation
+      if (!text.trim()) {
+        alert('⚠️ Veuillez entrer un texte chiffré à analyser.');
+        return;
+      }
+
+      out.textContent = "";
+      statusEl.className = 'status-message info';
+      statusEl.textContent = "Analyse en cours. Cela peut prendre quelques instants...";
+      analyzeBtn.disabled = true;
+
+      // Show progress bar
+      progressContainer.style.display = 'block';
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress += 2;
+        if (progress > 90) progress = 90;
+        progressFill.style.width = progress + '%';
+        progressText.textContent = `Analyse en cours... ${progress}%`;
+      }, 100);
+
+      try {
+        const json = await postJson(API_ANALYZE, {
+          ciphertext: text, 
+          max_key_length: max_key_length
+        });
+        
+        clearInterval(progressInterval);
+        progressFill.style.width = '100%';
+        progressText.textContent = 'Terminé!';
+
+        setTimeout(() => {
+          progressContainer.style.display = 'none';
+          progressFill.style.width = '0%';
+        }, 1000);
+
+        analyzeBtn.disabled = false;
+
+        if (json.error) {
+          statusEl.className = 'status-message error';
+          statusEl.textContent = "❌ Erreur: " + json.error;
+          out.textContent = "Échec de l'analyse. Veuillez vérifier les logs.";
+        } else {
+          out.textContent = json.report;
+          statusEl.className = 'status-message success';
+          statusEl.textContent = "✅ Analyse terminée! Rapport complet affiché ci-dessous.";
+        }
+      } catch (e) {
+        clearInterval(progressInterval);
+        progressContainer.style.display = 'none';
+        analyzeBtn.disabled = false;
+        statusEl.className = 'status-message error';
+        statusEl.textContent = `❌ Erreur réseau/serveur: ${e.message}`;
+        out.textContent = "Une erreur réseau s'est produite.";
+      }
+    });
+
+    /* ============================================================================
+       UTILITY FUNCTIONS
+       ============================================================================ */
+    document.getElementById('btn-copy-report').addEventListener('click', async () => {
+      const out = document.getElementById('analysis-output');
+      if (!out || !out.textContent.trim() || out.textContent.includes('will appear here')) {
+        alert("⚠️ Rien à copier pour le moment!");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(out.textContent);
+        alert("✅ Rapport copié dans le presse-papiers!");
+      } catch {
+        alert("❌ Échec de la copie.");
+      }
+    });
+
+    document.getElementById('btn-download-report').addEventListener('click', () => {
+      const out = document.getElementById('analysis-output');
+      if (!out || !out.textContent.trim() || out.textContent.includes('will appear here')) {
+        alert("⚠️ Rien à télécharger pour le moment!");
+        return;
+      }
+      const blob = new Blob([out.textContent], {type: "text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rapport_analyse_vigenere.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (confirm('🗑️ Effacer tous les champs et résultats?')) {
+        analysisText.value = '';
+        document.getElementById('analysis-output').textContent = 'Le rapport d\'analyse complet apparaîtra ici après traitement...';
+        document.getElementById('analysis-status').textContent = '';
+        document.getElementById('analysis-status').className = 'status-message';
+        charCount.textContent = '0 / ' + analysisText.maxLength;
+      }
+    });
+
+    /* ============================================================================
+       THEME TOGGLE
+       ============================================================================ */
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.querySelector('.theme-icon');
+    const themeText = document.querySelector('.theme-text');
+    
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.body.className = savedTheme + '-mode';
+    updateThemeButton(savedTheme);
+    
+    themeToggle.addEventListener('click', () => {
+      const isLight = document.body.classList.contains('light-mode');
+      const newTheme = isLight ? 'dark' : 'light';
+      
+      document.body.className = newTheme + '-mode';
+      localStorage.setItem('theme', newTheme);
+      updateThemeButton(newTheme);
+    });
+    
+    function updateThemeButton(theme) {
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Mode Clair';
+        themeToggle.setAttribute('aria-pressed', 'true');
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Mode Sombre';
+        themeToggle.setAttribute('aria-pressed', 'false');
+      }
+    }
+  </script>
+</body>
+</html>

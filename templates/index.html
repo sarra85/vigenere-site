@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Chiffre de Vigenère - Outil Professionnel de Cryptographie</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Outil professionnel de chiffrement et déchiffrement Vigenère avec analyse cryptographique avancée">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="light-mode">
+  
+  <!-- Navigation Bar -->
+  <header class="navbar" role="banner">
+    <div class="container">
+      <div class="brand">
+        <h1>Chiffre de Vigenère</h1>
+        <p class="tag">Chiffrement • Déchiffrement • Analyse Professionnels</p>
+      </div>
+      <nav class="nav-actions" role="navigation" aria-label="Navigation principale">
+        <button id="theme-toggle" class="btn small secondary" aria-pressed="false" title="Changer de thème">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-text">Mode Sombre</span>
+        </button>
+        <a class="btn small primary" href="{{ url_for('analyse') }}">
+          <span>📊</span>
+          Analyse Avancée
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Application -->
+  <main class="container" role="main">
+
+    <!-- Welcome Section -->
+    <section class="welcome-section" aria-labelledby="welcome-heading">
+      <div class="welcome-content">
+        <!-- CRYPTII Logo -->
+        <div class="cryptii-logo">
+          <span class="logo-c">C</span>
+          <span class="logo-r">R</span>
+          <span class="logo-y">Y</span>
+          <span class="logo-p">P</span>
+          <span class="logo-t1">T</span>
+          <span class="logo-i2">I</span>
+        </div>
+        <p class="welcome-subtitle">
+          "Votre message, votre secret."
+        </p>
+        <div class="welcome-features">
+          <div class="welcome-feature">
+            <span class="feature-emoji">🔒</span>
+            <span class="feature-text">Chiffrement Sécurisé</span>
+          </div>
+          <div class="welcome-feature">
+            <span class="feature-emoji">🔍</span>
+            <span class="feature-text">Analyse Cryptographique</span>
+          </div>
+          <div class="welcome-feature">
+            <span class="feature-emoji">⚡</span>
+            <span class="feature-text">Traitement Instantané</span>
+          </div>
+          <div class="welcome-feature">
+            <span class="feature-emoji">🌙</span>
+            <span class="feature-text">Interface Moderne</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Encryption & Decryption Cards -->
+    <section class="card-grid" aria-labelledby="crypto-heading">
+      <h2 id="crypto-heading" class="visually-hidden">Outils de Chiffrement et Déchiffrement</h2>
+
+      <!-- Encryption Card -->
+      <article class="card encryption-card">
+        <div class="card-header">
+          <h3>🔒 Chiffrer un Message</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="encrypt-plaintext">
+            <span>Message en Clair</span>
+            <span class="char-count" id="encrypt-char-count">0 / {{ max_chars }}</span>
+          </label>
+          <textarea
+            id="encrypt-plaintext"
+            aria-label="Texte à chiffrer"
+            placeholder="Entrez votre message à chiffrer..."
+            maxlength="{{ max_chars }}"
+            spellcheck="false"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="encrypt-key">
+            <span>Clé de Chiffrement</span>
+            <span class="key-strength" id="encrypt-key-strength"></span>
+          </label>
+          <div class="key-input-group">
+            <input
+              id="encrypt-key"
+              type="text"
+              aria-label="Clé de chiffrement"
+              placeholder="Entrez votre clé secrète (lettres uniquement)"
+              autocomplete="off"
+              spellcheck="false" />
+            <button id="btn-generate-key" class="btn small" title="Générer une clé aléatoire">
+              <span>🎲</span>
+            </button>
+          </div>
+          <div class="hint">💡 Seules les caractères alphabétiques sont utilisés pour la progression de la clé</div>
+        </div>
+
+        <div class="buttons">
+          <button id="btn-encrypt" class="btn primary">
+            <span>⚡</span>
+            <span>Chiffrer Maintenant</span>
+          </button>
+          <button id="btn-copy-cipher" class="btn secondary">
+            <span>📋</span>
+            <span>Copier le Résultat</span>
+          </button>
+        </div>
+
+        <div id="encrypt-status" class="status-message" role="status" aria-live="polite"></div>
+
+        <div class="output-section">
+          <h4>Sortie Chiffrée</h4>
+          <pre id="cipher-output" class="output" role="status">Votre texte chiffré apparaîtra ici...</pre>
+          <div class="buttons">
+            <button id="btn-download-cipher" class="btn small">
+              <span>💾</span>
+              <span>Télécharger</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Decryption Card -->
+      <article class="card decryption-card">
+        <div class="card-header">
+          <h3>🔓 Déchiffrer un Message</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="decrypt-ciphertext">
+            <span>Message Chiffré</span>
+            <span class="char-count" id="decrypt-char-count">0 / {{ max_chars }}</span>
+          </label>
+          <textarea
+            id="decrypt-ciphertext"
+            aria-label="Texte chiffré"
+            placeholder="Collez votre message chiffré ici..."
+            maxlength="{{ max_chars }}"
+            spellcheck="false"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="decrypt-key">
+            <span>Clé de Déchiffrement</span>
+            <span class="key-strength" id="decrypt-key-strength"></span>
+          </label>
+          <div class="key-input-group">
+            <input
+              id="decrypt-key"
+              type="text"
+              aria-label="Clé de déchiffrement"
+              placeholder="Entrez la clé secrète"
+              autocomplete="off"
+              spellcheck="false" />
+            <button id="btn-generate-decrypt-key" class="btn small" title="Générer une clé aléatoire">
+              <span>🎲</span>
+            </button>
+          </div>
+          <div class="hint">💡 Seules les caractères alphabétiques sont utilisés pour la progression de la clé</div>
+        </div>
+
+        <div class="buttons">
+          <button id="btn-decrypt" class="btn primary">
+            <span>🔑</span>
+            <span>Déchiffrer Maintenant</span>
+          </button>
+          <button id="btn-copy-plain" class="btn secondary">
+            <span>📋</span>
+            <span>Copier le Résultat</span>
+          </button>
+        </div>
+
+        <div id="decrypt-status" class="status-message" role="status" aria-live="polite"></div>
+
+        <div class="output-section">
+          <h4>Sortie Déchiffrée</h4>
+          <pre id="plain-output" class="output" role="status">Votre texte déchiffré apparaîtra ici...</pre>
+          <div class="buttons">
+            <button id="btn-download-plain" class="btn small">
+              <span>💾</span>
+              <span>Télécharger</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tutorial Section -->
+    <section class="card tutorial" aria-labelledby="tutorial-heading">
+      <h2 id="tutorial-heading">🎓 Comment Fonctionne le Chiffre de Vigenère</h2>
+      <p>
+        Le chiffre de Vigenère est un chiffrement par substitution polyalphabétique qui applique différents
+        décalages César à chaque lettre en fonction d'un mot-clé répété. Chaque lettre de la clé détermine
+        l'amplitude du décalage pour la lettre en clair correspondante.
+      </p>
+      <p class="hint">
+        <strong>Exemple :</strong> Avec le texte "ATTACK AT DAWN" et la clé "LEMON", les décalages sont
+        L(11), E(4), M(12), O(14), N(13), puis répétition. Les caractères non alphabétiques sont préservés
+        sans affecter la progression de la clé.
+      </p>
+      <div class="tutorial-features">
+        <div class="feature">
+          <span class="feature-icon">🔐</span>
+          <span class="feature-text">Chiffrement polyalphabétique pour une sécurité renforcée</span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">⚡</span>
+          <span class="feature-text">Traitement en temps réel avec résultats instantanés</span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">🎯</span>
+          <span class="feature-text">Préserve la mise en forme et les caractères spéciaux</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>
+        &copy; 2024 Vigenère Cipher Professional Tool | 
+        <a href="https://fr.wikipedia.org/wiki/Chiffre_de_Vigen%C3%A8re" target="_blank" rel="noopener">
+          Learn More About Vigenère
+        </a>
+      </p>
+    </div>
+  </footer>
+  
+  <script>
+    // API Endpoints
+    const API_ENCRYPT = "{{ url_for('api_encrypt_ep') }}";
+    const API_DECRYPT = "{{ url_for('api_decrypt_ep') }}";
+
+    // Utility: POST JSON
+    async function postJson(url, data) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      return res.json();
+    }
+
+    // Character Counter
+    function setupCharCounter(textareaId, counterId) {
+      const textarea = document.getElementById(textareaId);
+      const counter = document.getElementById(counterId);
+      
+      textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        const max = textarea.maxLength;
+        counter.textContent = `${len} / ${max}`;
+        counter.style.color = len > max * 0.9 ? 'var(--color-warning)' : '';
+      });
+    }
+
+    // Key Strength Indicator
+    function updateKeyStrength(keyInput, strengthEl) {
+      const key = keyInput.value;
+      const len = key.replace(/[^a-zA-Z]/g, '').length;
+      
+      if (len === 0) {
+        strengthEl.textContent = '';
+        return;
+      }
+      
+      let strength = '';
+      let color = '';
+
+      if (len < 4) {
+        strength = 'Faible';
+        color = 'var(--color-error)';
+      } else if (len < 8) {
+        strength = 'Moyen';
+        color = 'var(--color-warning)';
+      } else {
+        strength = 'Fort';
+        color = 'var(--color-success)';
+      }
+
+      strengthEl.textContent = `Force: ${strength}`;
+      strengthEl.style.color = color;
+    }
+
+    // Initialize counters
+    setupCharCounter('encrypt-plaintext', 'encrypt-char-count');
+    setupCharCounter('decrypt-ciphertext', 'decrypt-char-count');
+    
+    // Key strength monitoring
+    const encryptKey = document.getElementById('encrypt-key');
+    const encryptStrengthIndicator = document.getElementById('encrypt-key-strength');
+    encryptKey.addEventListener('input', () => updateKeyStrength(encryptKey, encryptStrengthIndicator));
+
+    const decryptKey = document.getElementById('decrypt-key');
+    const decryptStrengthIndicator = document.getElementById('decrypt-key-strength');
+    decryptKey.addEventListener('input', () => updateKeyStrength(decryptKey, decryptStrengthIndicator));
+
+    // Key generation
+    document.getElementById('btn-generate-key').addEventListener('click', () => {
+      const length = Math.floor(Math.random() * 7) + 4; // 4-10 characters
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      let key = '';
+      for (let i = 0; i < length; i++) {
+        key += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      encryptKey.value = key;
+      updateKeyStrength(encryptKey, encryptStrengthIndicator);
+    });
+
+    document.getElementById('btn-generate-decrypt-key').addEventListener('click', () => {
+      const length = Math.floor(Math.random() * 7) + 4; // 4-10 characters
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      let key = '';
+      for (let i = 0; i < length; i++) {
+        key += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      decryptKey.value = key;
+      updateKeyStrength(decryptKey, decryptStrengthIndicator);
+    });
+
+    /* ============================================================================
+       ENCRYPTION LOGIC
+       ============================================================================ */
+    document.getElementById('btn-encrypt').addEventListener('click', async () => {
+      const plaintext = document.getElementById('encrypt-plaintext').value;
+      const key = document.getElementById('encrypt-key').value;
+      const out = document.getElementById('cipher-output');
+      const statusEl = document.getElementById('encrypt-status');
+      const encryptBtn = document.getElementById('btn-encrypt');
+      
+      out.textContent = "";
+      statusEl.className = 'status-message info';
+      statusEl.textContent = "Chiffrement en cours...";
+      encryptBtn.disabled = true;
+
+      try {
+        const json = await postJson(API_ENCRYPT, {plaintext, key});
+        encryptBtn.disabled = false;
+
+        if (json.error) {
+          statusEl.className = 'status-message error';
+          statusEl.textContent = "❌ Erreur: " + json.error;
+          out.textContent = "Échec du chiffrement.";
+        } else {
+          out.textContent = json.ciphertext;
+          statusEl.className = 'status-message success';
+          statusEl.innerHTML = `✅ Chiffré avec succès! Longueur de clé: <strong>${json.metadata.key_length} caractères</strong>`;
+        }
+      } catch (e) {
+        encryptBtn.disabled = false;
+        statusEl.className = 'status-message error';
+        statusEl.textContent = "❌ Erreur réseau. Vérifiez votre connexion.";
+        out.textContent = "Erreur réseau.";
+      }
+    });
+
+    /* ============================================================================
+       DECRYPTION LOGIC
+       ============================================================================ */
+    document.getElementById('btn-decrypt').addEventListener('click', async () => {
+      const ciphertext = document.getElementById('decrypt-ciphertext').value;
+      const key = document.getElementById('decrypt-key').value;
+      const out = document.getElementById('plain-output');
+      const statusEl = document.getElementById('decrypt-status');
+      const decryptBtn = document.getElementById('btn-decrypt');
+      
+      out.textContent = "";
+      statusEl.className = 'status-message info';
+      statusEl.textContent = "Déchiffrement en cours...";
+      decryptBtn.disabled = true;
+
+      try {
+        const json = await postJson(API_DECRYPT, {ciphertext, key});
+        decryptBtn.disabled = false;
+
+        if (json.error) {
+          statusEl.className = 'status-message error';
+          statusEl.textContent = "❌ Erreur: " + json.error;
+          out.textContent = "Échec du déchiffrement.";
+        } else {
+          out.textContent = json.plaintext;
+          statusEl.className = 'status-message success';
+          statusEl.innerHTML = `✅ Déchiffré avec succès! Longueur de clé: <strong>${json.metadata.key_length} caractères</strong>`;
+        }
+      } catch (e) {
+        decryptBtn.disabled = false;
+        statusEl.className = 'status-message error';
+        statusEl.textContent = "❌ Erreur réseau. Vérifiez votre connexion.";
+        out.textContent = "Erreur réseau.";
+      }
+    });
+
+    /* ============================================================================
+       UTILITY FUNCTIONS
+       ============================================================================ */
+    function copyTextFrom(id) {
+      const out = document.getElementById(id);
+      if (!out || !out.textContent.trim() || out.textContent.includes('will appear here')) {
+        alert("Rien à copier pour le moment!");
+        return;
+      }
+      navigator.clipboard.writeText(out.textContent)
+        .then(() => alert("✅ Copié dans le presse-papiers!"))
+        .catch(() => alert("❌ Échec de la copie."));
+    }
+    
+    function downloadTextFrom(id, filename) {
+      const out = document.getElementById(id);
+      if (!out || !out.textContent.trim() || out.textContent.includes('will appear here')) {
+        alert("Rien à télécharger pour le moment!");
+        return;
+      }
+      const blob = new Blob([out.textContent], {type: "text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+    
+    // Button event listeners
+    document.getElementById('btn-copy-cipher').addEventListener('click', () => copyTextFrom('cipher-output'));
+    document.getElementById('btn-copy-plain').addEventListener('click', () => copyTextFrom('plain-output'));
+    document.getElementById('btn-download-cipher').addEventListener('click', () => downloadTextFrom('cipher-output', 'encrypted.txt'));
+    document.getElementById('btn-download-plain').addEventListener('click', () => downloadTextFrom('plain-output', 'decrypted.txt'));
+    
+    /* ============================================================================
+       THEME TOGGLE
+       ============================================================================ */
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.querySelector('.theme-icon');
+    const themeText = document.querySelector('.theme-text');
+    
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.body.className = savedTheme + '-mode';
+    updateThemeButton(savedTheme);
+    
+    themeToggle.addEventListener('click', () => {
+      const isLight = document.body.classList.contains('light-mode');
+      const newTheme = isLight ? 'dark' : 'light';
+      
+      document.body.className = newTheme + '-mode';
+      localStorage.setItem('theme', newTheme);
+      updateThemeButton(newTheme);
+    });
+    
+    function updateThemeButton(theme) {
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Mode Clair';
+        themeToggle.setAttribute('aria-pressed', 'true');
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Mode Sombre';
+        themeToggle.setAttribute('aria-pressed', 'false');
+      }
+    }
+  </script>
+</body>
+</html>
